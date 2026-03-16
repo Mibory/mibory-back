@@ -12,7 +12,7 @@ export interface IUserState extends Document {
 }
 
 export interface ITrainingDay extends Document {
-    userId: string;
+    user: Types.ObjectId;
     dayNum: number;
     exercises: Types.ObjectId[];
 }
@@ -23,14 +23,20 @@ const exerciseSchema = new Schema<IExercise>({
 });
 
 const userStateSchema = new Schema<IUserState>({
-    userId: {type: String, required: true},
     name: {type: String, required: true},
     currentTrainingDay: {type: Number, default: 1},
 });
 
 const trainingDaySchema = new Schema<ITrainingDay>({
-    userId: {type: String, required: true},
-    dayNum: {type: Number, required: true},
+    user: {
+        type: Schema.Types.ObjectId,
+        required: true,
+        ref: 'UserState'
+    },
+    dayNum: {
+        type: Number, 
+        required: true
+    },
     exercises: [{
         type: Schema.Types.ObjectId,
         ref: 'Exercise'
