@@ -11,8 +11,20 @@ app.use(express.json());
 
 const apiRouter = Router();
 
+const seedUserState = async () => {
+    const count = await UserState.countDocuments();
+    if (count === 0) {
+        await UserState.insertMany([
+            { name: 'Misiek' },
+            { name: 'Debi' },
+        ])
+    }
+};
+
 if (process.env.MONGO_URI) {
-    mongoose.connect(process.env.MONGO_URI)
+    mongoose.connect(process.env.MONGO_URI).then(() => {
+        seedUserState();
+    })
 } else {
     throw Error("MONGO_URI not existing in env");
 }
