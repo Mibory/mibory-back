@@ -37,6 +37,24 @@ apiRouter.get(
     }
 )
 
+apiRouter.get(
+    '/training-days',
+    async (req: Request, res: Response) => {
+        let usrParam = req.query.usr;
+        if (!usrParam) {
+            return res.status(400).json({ message: "No usr param in request" });
+        }
+        const userState = await UserState.findOne({ name: usrParam.toString().toLowerCase() });
+        if (!userState) {
+            return res.status(404).json({ message: "No user with given name" });
+        }
+        const trainingDays = await TrainingDay.find({ user: userState._id })
+            .populate('user')
+            .populate('exercises');
+        res.json(trainingDays);
+    }
+)
+
 app.use('/api', apiRouter);
 
 app.listen(3000, () => console.log('Server runs on port 3000'));
